@@ -1,0 +1,261 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║           🎥 ANDROID SCREEN MIRROR - START HERE 🎥           ║
+║                                                                ║
+║              Real-Time Screen Streaming to Browser             ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+📌 WHAT IS THIS?
+
+A complete system to stream your Android phone's screen to your
+computer via a web browser link. Share the link with others to
+let them watch in real-time.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚡ QUICK START (3 STEPS)
+
+STEP 1: Install Python Packages
+────────────────────────────────
+Open Command Prompt and type:
+
+    cd c:\Users\josep\Desktop\tool 002
+    pip install -r requirements.txt
+
+STEP 2: Start the Server
+────────────────────────
+Option A (Easiest): Double-click → START_SERVER.bat
+Option B (Manual): Open cmd and type → python server.py
+
+You should see:
+    ✓ Server running on http://localhost:5000
+
+STEP 3: Connect Your Phone & Share Link
+────────────────────────────────────────
+1. Install android_app.py on your Android phone (using Kivy)
+2. Open the app
+3. Click "Connect to Server"
+4. Get your shareable link
+5. Share the link - anyone can open it to watch!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📁 FILE GUIDE
+
+START HERE:
+┌─ START_SERVER.bat         ← Click to start server (Windows)
+├─ android_app.py           ← Install on Android phone
+└─ This file!               ← You're reading it
+
+DOCUMENTATION:
+┌─ README.md                ← Complete documentation
+├─ SETUP.md                 ← Installation guide
+├─ GETTING_STARTED.md       ← Examples and usage
+└─ PACKAGE_MANIFEST.txt     ← What's included
+
+CODE:
+┌─ server.py                ← Flask backend (do not edit)
+├─ templates/device.html    ← Device setup page
+└─ templates/viewer.html    ← Web viewer page
+
+CONFIGURATION:
+┌─ requirements.txt         ← Python packages to install
+└─ config.ini               ← Settings (optional)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎯 WHAT CAN YOU DO?
+
+✅ Stream Android screen live
+✅ Generate shareable links
+✅ Multiple people watch simultaneously
+✅ No app needed for viewers (just browser)
+✅ Works on local network AND internet
+✅ Adjustable quality and speed
+✅ Full control over settings
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌐 NETWORK SETUP
+
+LOCAL NETWORK (Recommended for testing):
+────────────────────────────────────────
+1. Phone and PC on same WiFi
+2. Find your PC IP: Open cmd, type "ipconfig"
+   Look for: IPv4 Address: 192.168.1.100 (example)
+3. In Android app, enter: http://192.168.1.100:5000
+4. Click Connect → Get link → Share!
+
+INTERNET ACCESS (Advanced):
+──────────────────────────
+1. Find public IP: https://whatismyip.com
+2. Forward port 5000 in router settings
+3. In Android app, enter: http://YOUR_PUBLIC_IP:5000
+4. Get link → Share worldwide!
+
+SAME COMPUTER (Testing):
+───────────────────────
+Server:  http://localhost:5000
+Browser: http://localhost:5000/viewer
+Phone:   http://127.0.0.1:5000
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📱 HOW IT WORKS
+
+1. Android App Captures Screen
+   ↓
+2. Sends via WebSocket to Server
+   ↓
+3. Server Broadcasts to Viewers
+   ↓
+4. Browser Shows Live Stream
+
+Real-time, ~5 frames per second, ~500KB bandwidth
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎮 USE CASES
+
+📚 Classroom
+   Teacher streams phone to whole class via link
+
+🏥 Remote Support
+   Customer shares screen link with support team
+
+📱 Multi-Device Monitoring
+   Monitor multiple phones/tablets on one dashboard
+
+🎬 Screen Recording
+   Record browser window to capture phone screen
+
+🧪 Testing
+   QA team views test device in real-time
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚙️ ADJUSTING PERFORMANCE
+
+Want it faster? Edit server.py, find:
+    STREAM_FPS = 5          → change to 10
+    STREAM_QUALITY = 80     → change to 60
+
+Want better quality? Change to:
+    STREAM_FPS = 3
+    STREAM_QUALITY = 95
+
+Then restart server.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔍 TROUBLESHOOTING
+
+Problem: Server won't start
+Solution: Make sure Python 3.8+ installed
+         Run: python --version
+         If not installed: https://www.python.org
+
+Problem: Connection refused
+Solution: Is server running? (Check black window)
+         Use correct IP (not "localhost" for phone)
+         Check firewall allows port 5000
+
+Problem: Black screen
+Solution: Check if Android app is streaming
+         Click "Refresh" button in browser
+         Restart the connection
+
+Problem: Slow streaming
+Solution: Lower STREAM_FPS and STREAM_QUALITY
+         Check internet speed
+         Use local network instead of internet
+
+More help? → See README.md or SETUP.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📚 DOCUMENTATION ROADMAP
+
+1. THIS FILE (START HERE!)
+   ↓ Read for quick overview
+
+2. SETUP.md
+   ↓ Installation & configuration
+
+3. GETTING_STARTED.md
+   ↓ Real examples and use cases
+
+4. README.md
+   ↓ Full API documentation
+
+5. server.py (Code)
+   ↓ Understanding the source
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✨ KEY FEATURES
+
+Real-Time Streaming
+   Live screen capture and display
+   ~200-500ms latency
+
+Shareable Links
+   Generate unique link for each device
+   Share via SMS, email, messaging
+
+Multi-Viewer
+   Multiple people watch same screen
+   Server handles broadcasting efficiently
+
+Web-Based
+   No app installation for viewers
+   Works in any browser
+
+Device Management
+   See all connected devices
+   Select which to view
+   Monitor connection status
+
+Customizable
+   Adjust FPS and quality
+   Change port if needed
+   Full control over settings
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🔒 IMPORTANT: SECURITY NOTES
+
+⚠️ Warning: Stream is NOT encrypted by default
+   Only use on trusted networks!
+
+✅ For Production:
+   • Use HTTPS/SSL (not included)
+   • Add authentication (not included)
+   • Use VPN for internet access
+   • Limit who can access links
+
+More security info: See README.md
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🚀 NEXT STEPS
+
+1. Double-click START_SERVER.bat
+   (You should see: "Server running on http://localhost:5000")
+
+2. Install android_app.py on your phone
+
+3. Open the app and click "Connect to Server"
+
+4. Get your link and open it in browser
+
+5. Watch your screen stream live!
+
+═══════════════════════════════════════════════════════════════════
+
+That's it! You're ready to go! 🎉
+
+For questions, see README.md or SETUP.md
+
+═══════════════════════════════════════════════════════════════════

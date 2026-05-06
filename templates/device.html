@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Android Mirror - Device</title>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .info-box {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+            border-radius: 8px;
+        }
+        
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .info-box p {
+            color: #555;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .link-box {
+            background: #e3f2fd;
+            border: 2px dashed #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            word-break: break-all;
+        }
+        
+        .device-link {
+            font-family: 'Courier New', monospace;
+            color: #1976d2;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.connected {
+            background: #4caf50;
+        }
+        
+        .status-indicator.disconnected {
+            background: #f44336;
+            animation: none;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .status {
+            font-size: 14px;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        
+        .status.connected {
+            background: #c8e6c9;
+            color: #2e7d32;
+            border: 1px solid #81c784;
+        }
+        
+        .status.disconnected {
+            background: #ffcdd2;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-connect {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-connect:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-disconnect {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-disconnect:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-copy {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .btn-copy:hover {
+            background: #1976d2;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            color: #333;
+            font-weight: bold;
+        }
+        
+        .device-id {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">📱</div>
+        <h1>Android Screen Mirror</h1>
+        <p class="subtitle">Device Setup & Connection</p>
+        
+        <div id="status" class="status disconnected">
+            <span class="status-indicator disconnected"></span>
+            <span id="statusText">Disconnected</span>
+        </div>
+        
+        <div class="info-box">
+            <h3>📋 How to Use:</h3>
+            <p>1. Click "Connect to Server" to register your device</p>
+            <p>2. Share the generated link with viewers</p>
+            <p>3. Your screen will stream in real-time</p>
+        </div>
+        
+        <div class="link-box" id="linkBox" style="display: none;">
+            <p style="font-size: 12px; color: #999; margin-bottom: 10px;">SHARE THIS LINK:</p>
+            <p class="device-link" id="deviceLink">-</p>
+            <button class="btn-copy" style="margin-top: 10px; width: auto; padding: 8px 15px; font-size: 12px;" onclick="copyLink()">📋 Copy Link</button>
+        </div>
+        
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-card">
+                <div class="stat-label">Status</div>
+                <div class="stat-value" id="streaming">Off</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Viewers</div>
+                <div class="stat-value" id="viewers">0</div>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button class="btn-connect" id="connectBtn" onclick="connectDevice()">Connect to Server</button>
+            <button class="btn-disconnect" id="disconnectBtn" onclick="disconnectDevice()" disabled>Disconnect</button>
+        </div>
+        
+        <div class="device-id" id="deviceIdSection" style="display: none;">
+            Device ID: <span id="deviceId">-</span>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let isConnected = false;
+        
+        socket.on('connect', () => {
+            console.log('Connected to server');
+        });
+        
+        socket.on('device_registered', (data) => {
+            isConnected = true;
+            document.getElementById('status').className = 'status connected';
+            document.getElementById('statusText').textContent = '✓ Connected - Streaming Active';
+            document.getElementById('statusText').style.color = '#2e7d32';
+            document.querySelector('.status-indicator').className = 'status-indicator connected';
+            
+            document.getElementById('connectBtn').disabled = true;
+            document.getElementById('disconnectBtn').disabled = false;
+            
+            document.getElementById('deviceId').textContent = data.device_id;
+            document.getElementById('deviceIdSection').style.display = 'block';
+            
+            document.getElementById('deviceLink').textContent = data.device_link;
+            document.getElementById('linkBox').style.display = 'block';
+            
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('streaming').textContent = 'On';
+            
+            showNotification('Device registered! Share the link with viewers.', 'success');
+        });
+        
+        socket.on('disconnect', () => {
+            isConnected = false;
+            document.getElementById('status').className = 'status disconnected';
+            document.getElementById('statusText').textContent = 'Disconnected';
+            document.querySelector('.status-indicator').className = 'status-indicator disconnected';
+            
+            document.getElementById('connectBtn').disabled = false;
+            document.getElementById('disconnectBtn').disabled = true;
+            
+            document.getElementById('linkBox').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            
+            showNotification('Disconnected from server', 'error');
+        });
+        
+        function connectDevice() {
+            socket.emit('connect_device', {
+                device_name: 'Android Phone'
+            });
+        }
+        
+        function disconnectDevice() {
+            socket.emit('device_disconnect');
+            socket.disconnect();
+        }
+        
+        function copyLink() {
+            const link = document.getElementById('deviceLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                showNotification('Link copied to clipboard!', 'success');
+            });
+        }
+        
+        function showNotification(message, type) {
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+    </script>
+</body>
+</html>
